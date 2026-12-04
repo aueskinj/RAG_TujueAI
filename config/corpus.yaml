@@ -1,0 +1,26 @@
+# Seed papers (arXiv IDs). The corpus grows from their references.
+seeds:
+  - "1409.3215"   # Sequence to Sequence Learning
+  - "1409.0473"   # Neural machine translation with attention
+  - "1706.03762"  # Attention Is All You Need
+  - "1810.04805"  # BERT
+  - "1907.11692"  # RoBERTa
+  - "1910.10683"  # T5
+  - "2001.08361"  # Scaling laws
+  - "2005.14165"  # GPT-3
+  - "2303.08774"  # GPT-4 technical report
+  - "2302.13971"  # LLaMA
+  - "2002.08909"  # REALM
+  - "2004.04906"  # Dense passage retrieval
+  - "2005.11401"  # Retrieval-augmented generation
+  - "1706.03741"  # RL from human preferences
+  - "1707.06347"  # PPO
+  - "1909.08593"  # Fine-tuning from human preferences
+  - "2009.01325"  # Summarise from human feedback
+  - "2203.02155"  # InstructGPT
+  - "2212.08073"  # Constitutional AI
+  - "2305.18290"  # Direct preference optimisation
+# Seeds plus the most shared references, up to this many papers.
+max_papers: 300
+# Download and chunk the full text of seed papers (others: abstract only).
+full_text_for_seeds: true

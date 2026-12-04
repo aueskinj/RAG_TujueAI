@@ -1,0 +1,7 @@
+neo4j==6.4.1
+ollama==0.6.4
+pypdf
+PyYAML==6.0.4
+pytest==9.2.0
+requests==2.34.2
+sentence-transformers==6.3.0
