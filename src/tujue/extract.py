@@ -1,9 +1,9 @@
-"""Stage 4: extract methods from abstracts with a local model, resolve, and store."""
+"""Stage 4: extract methods from abstracts with a language model, resolve, and store."""
 import hashlib
 import json
 import re
 
-from . import config, graph
+from . import config, graph, llm
 
 PROMPT = """You read one research paper abstract and list the methods it mentions.
 A method is a named model, architecture, algorithm or training technique.
@@ -69,21 +69,27 @@ def resolver(aliases):
     return resolve
 
 
-def ask_model(model, paper, relations):
-    """Call Ollama, retrying bad JSON. Results are cached by input hash."""
-    prompt = PROMPT.format(title=paper["title"], abstract=paper["abstract"])
+def cache_path(model, relations, prompt):
     digest = hashlib.sha256(f"{model}\n{relations}\n{prompt}".encode()).hexdigest()
-    path = config.CACHE / "extract" / f"{digest}.json"
+    return config.CACHE / "extract" / f"{digest}.json"
+
+
+def ask_model(model, paper, relations):
+    """Ask the model, retrying bad JSON. Results are cached by model and input.
+
+    model is the local model name: its cached answers are reused even when
+    Ollama is not running.
+    """
+    prompt = PROMPT.format(title=paper["title"], abstract=paper["abstract"])
+    path = cache_path(model, relations, prompt)
+    if not path.exists():
+        path = cache_path(llm.backend()[1], relations, prompt)
     if path.exists():
         return json.loads(path.read_text("utf-8"))
-    import ollama
-    client = ollama.Client(host=config.env("OLLAMA_HOST", "http://localhost:11434"))
     for _ in range(3):
-        reply = client.chat(model=model, messages=[{"role": "user", "content": prompt}],
-                            format=schema(relations), think=False,
-                            options={"temperature": 0, "seed": 7})
+        reply = llm.chat(prompt, schema=schema(relations), seed=7)
         try:
-            items = json.loads(reply.message.content)["methods"]
+            items = json.loads(reply)["methods"]
         except (json.JSONDecodeError, KeyError, TypeError):
             continue
         path.parent.mkdir(parents=True, exist_ok=True)
