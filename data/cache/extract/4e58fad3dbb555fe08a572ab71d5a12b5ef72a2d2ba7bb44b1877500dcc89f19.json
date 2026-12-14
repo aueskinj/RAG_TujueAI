@@ -1,0 +1,1 @@
+[{"name": "BERT", "relation": "COMPARES_AGAINST", "quote": "We present a replication study of BERT pretraining (Devlin et al., 2019)", "confidence": 1.0}, {"name": "RoBERTa", "relation": "PROPOSES", "quote": "Our best model achieves state-of-the-art results on GLUE, RACE and SQuAD", "confidence": 0.95}]

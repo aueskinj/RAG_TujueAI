@@ -1,0 +1,1 @@
+[{"name": "proximal policy optimization", "relation": "PROPOSES", "quote": "The new methods, which we call proximal policy optimization (PPO)", "confidence": 1.0}, {"name": "trust region policy optimization", "relation": "COMPARES_AGAINST", "quote": "have some of the benefits of trust region policy optimization (TRPO)", "confidence": 0.95}]
