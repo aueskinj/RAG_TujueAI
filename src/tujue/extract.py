@@ -99,13 +99,35 @@ def ask_model(model, paper, relations):
     return []
 
 
-def extract(limit=None):
+def dry_run(papers, pipeline):
+    """Print how many papers still need a model call and a rough token count."""
+    relations = pipeline["extraction"]["relations"]
+    models = pipeline["models"]
+    names = [n for n in (models["llm"], models["hf_llm"], config.env("AZURE_DEPLOYMENT")) if n]
+    todo, tokens_in = 0, 0
+    for paper in papers:
+        prompt = PROMPT.format(title=paper["title"], abstract=paper["abstract"])
+        if any(cache_path(n, relations, prompt).exists() for n in names):
+            continue
+        todo += 1
+        tokens_in += (len(prompt) + len(json.dumps(schema(relations)))) // 4
+    cached = [len(f.read_text("utf-8")) // 4 for f in (config.CACHE / "extract").glob("*.json")]
+    per_answer = sum(cached) // len(cached) if cached else 300
+    print(f"{len(papers)} papers selected, {len(papers) - todo} already cached, {todo} to extract")
+    print(f"About {tokens_in:,} input and {todo * per_answer:,} output tokens "
+          f"(~{per_answer} per answer, from {'cached answers' if cached else 'a default'}).")
+    print("Multiply by your provider's price per token. Retries can add up to 3x.")
+
+
+def extract(limit=None, dry=False):
     pipeline = config.load("pipeline")
     rules = pipeline["extraction"]
     relations = rules["relations"]
     resolve = resolver(pipeline["aliases"])
     papers = [p for p in config.read_jsonl(config.PAPERS) if p["abstract"]]
     papers.sort(key=lambda p: (not p["seed"], p["id"]))
+    if dry:
+        return dry_run(papers[:limit], pipeline)
     with graph.connect() as driver:
         for count, paper in enumerate(papers[:limit], 1):
             items = validate(ask_model(pipeline["models"]["llm"], paper, relations),
