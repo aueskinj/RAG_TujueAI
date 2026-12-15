@@ -3,7 +3,8 @@
 Graph-enhanced RAG over AI research papers, from Transformer to RLHF.
 
 Sources: Semantic Scholar (references, authors), OpenAlex (research area, venue),
-arXiv (abstracts, full text of seed papers). Everything runs locally.
+arXiv (abstracts, full text of seed papers). The language model runs locally through
+Ollama, or on Hugging Face when no local model is available.
 
 ## Graph
 
@@ -26,7 +27,8 @@ Needs Python 3.12+ and Docker. Copy `.env.example` to `.env` and fill it in.
     python -m src.tujue.cli refs
     docker compose up -d neo4j       # Not needed if pushing to managed auraDB instance on neo4j
     python -m src.tujue.cli load     # embed and load the graph, try HF spaces token first/API
-    docker compose up -d ollama      #check above first.
+    # Ollama is optional: without it, set HF_TOKEN and skip the next two lines
+    docker compose up -d ollama
     docker compose exec ollama ollama pull qwen3.5:4b #again, this might still be a bit slow, thus HF first, then local AI!!
     python -m src.tujue.cli extract --limit 20   # check quality first
     python -m src.tujue.cli extract

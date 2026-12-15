@@ -1,7 +1,7 @@
 """Stage 5: demo queries, hybrid retrieval and cited answers."""
 import re
 
-from . import config, graph
+from . import config, graph, llm
 from .extract import resolver
 
 HIT = """
@@ -97,7 +97,6 @@ def bad_citations(answer, count):
 
 
 def ask(question):
-    import ollama
     with graph.connect() as driver:
         hits = search(driver, question)
         if not hits:
@@ -111,10 +110,7 @@ def ask(question):
     prompt = ("Answer using only the sources. Cite each claim as [number]. "
               "If the sources do not answer, say so.\n\n"
               f"{context}\n\nCitation links:\n{facts}\n\nQuestion: {question}")
-    client = ollama.Client(host=config.env("OLLAMA_HOST", "http://localhost:11434"))
-    answer = client.chat(model=config.load("pipeline")["models"]["llm"], think=False,
-                         messages=[{"role": "user", "content": prompt}],
-                         options={"temperature": 0, "num_ctx": 8192}).message.content
+    answer = llm.chat(prompt, num_ctx=8192)
     print(answer + "\n\nSources:")
     for i, h in enumerate(hits, 1):
         link = f"https://arxiv.org/abs/{h['arxiv_id']}" if h["arxiv_id"] else ""
