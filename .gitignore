@@ -4,3 +4,4 @@ data/*.jsonl
 __pycache__/
 .venv/
 .pytest_cache/
+launcher-RAG_key.pem

@@ -2,7 +2,8 @@ chunking: {max_chars: 1500, overlap_chars: 200}
 models:
   embedding: BAAI/bge-small-en-v1.5   # 384 dimensions, light enough for 8 GB
   dimensions: 384
-  llm: qwen3.5:4b
+  llm: qwen3.5:4b                     # local, through Ollama
+  hf_llm: Qwen/Qwen3.5-9B:together    # used only when the local model is unavailable
 extraction:
   relations: [PROPOSES, USES, BUILDS_ON, COMPARES_AGAINST]
   min_confidence: 0.5
