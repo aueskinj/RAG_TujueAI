@@ -45,14 +45,17 @@ CALL db.create.setNodeVectorProperty(c, 'embedding', row.embedding)
 """
 
 
+
 def connect():
-    password = config.env("NEO4J_PASSWORD")
-    if not password:
-        raise SystemExit("Set NEO4J_PASSWORD in .env")
-    driver = GraphDatabase.driver(config.env("NEO4J_URI", "bolt://localhost:7687"),
-                                  auth=("neo4j", password))
-    driver.verify_connectivity()
-    return driver
+        uri = config.env("NEO4J_URI", "bolt://localhost:7687")
+        username = config.env("NEO4J_USERNAME", "neo4j")
+        password = config.env("NEO4J_PASSWORD")
+
+        if not password:
+            raise SystemExit("Set NEO4J_PASSWORD in .env")
+        driver = GraphDatabase.driver(uri, auth=(username, password))
+        driver.verify_connectivity()
+        return driver
 
 
 def run(driver, query, **params):
