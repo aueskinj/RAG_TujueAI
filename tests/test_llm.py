@@ -2,6 +2,7 @@ import json
 from types import SimpleNamespace
 
 import huggingface_hub
+import openai
 import pytest
 
 from src.tujue import config, extract, llm
@@ -32,12 +33,38 @@ def test_falls_back_to_hugging_face(monkeypatch):
             return SimpleNamespace(choices=[SimpleNamespace(message=message)])
 
     monkeypatch.setattr(llm, "_has_local", lambda model: False)
-    monkeypatch.setattr(config, "env", lambda name, default="": "token")
+    monkeypatch.setattr(config, "env",
+                        lambda name, default="": "token" if name == "HF_TOKEN" else default)
     monkeypatch.setattr(huggingface_hub, "InferenceClient", Client)
 
     assert llm.chat("hi", schema={"type": "object"}) == "hello"
     assert sent["api_key"] == "token"
     assert sent["model"] == config.load("pipeline")["models"]["hf_llm"]
+    assert sent["response_format"]["type"] == "json_schema"
+
+
+def test_azure_before_hugging_face(monkeypatch):
+    sent = {}
+    values = {"AZURE_KEY": "key", "AZURE_DEPLOYMENT": "my-deployment", "HF_TOKEN": "token",
+              "AZURE_OPENAIENDPOINT": "https://res.openai.azure.com/"}
+
+    class Client:
+        def __init__(self, **kwargs):
+            sent.update(kwargs)
+            self.chat = SimpleNamespace(completions=self)
+
+        def create(self, **kwargs):
+            sent.update(kwargs)
+            message = SimpleNamespace(content="hello")
+            return SimpleNamespace(choices=[SimpleNamespace(message=message)])
+
+    monkeypatch.setattr(llm, "_has_local", lambda model: False)
+    monkeypatch.setattr(config, "env", lambda name, default="": values.get(name, default))
+    monkeypatch.setattr(openai, "OpenAI", Client)
+
+    assert llm.chat("hi", schema={"type": "object"}) == "hello"
+    assert sent["base_url"] == "https://res.openai.azure.com/openai/v1/"
+    assert sent["model"] == "my-deployment"
     assert sent["response_format"]["type"] == "json_schema"
 
 

@@ -5,3 +5,5 @@ __pycache__/
 .venv/
 .pytest_cache/
 launcher-RAG_key.pem
+tujue-hf-fallback.patch
+tujue-azure.patch
